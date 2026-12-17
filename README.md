@@ -4,6 +4,8 @@
 
 *A Valheim mod by **Team Pscht** · ein Valheim-Mod von **Team Pscht***
 
+**⬇ Download: [Thunderstore](https://thunderstore.io/c/valheim/p/Pscht/HerbsAndHives/)**
+
 **Season your food, keep real bee species and let them pollinate your garden.** Nine wild herbs, nine spices with 36 secret blends, seven bee species with their own hives, honey and queens: one for every stage of your journey.
 
 - Works with the **vanilla dishes**, no new cooking system to learn.
@@ -61,7 +63,7 @@ Everything you discover is written into the **spice book** in the vanilla compen
 
 ## Installation
 
-- Install with a mod manager (r2modman / Thunderstore Mod Manager). Needs **BepInEx** and **Jotunn**.
+- Install from [Thunderstore](https://thunderstore.io/c/valheim/p/Pscht/HerbsAndHives/) with a mod manager (r2modman / Thunderstore Mod Manager). Needs **BepInEx** and **Jotunn**.
 - **Every player** and the **dedicated server** need the mod.
 - **Existing worlds:** wild nests also appear at ruins you have already visited. Wild herbs only grow in areas that are newly generated.
 - Before you remove the mod, use up or store away its items. Plants, hives and items of the mod disappear without it.
@@ -123,7 +125,7 @@ Alles, was du entdeckst, steht im **Würzbuch** im Vanilla-Kompendium. Keine Lus
 
 ## Installation und Konfig
 
-- Mit einem Mod Manager installieren (r2modman / Thunderstore Mod Manager). Braucht **BepInEx** und **Jotunn**.
+- Von [Thunderstore](https://thunderstore.io/c/valheim/p/Pscht/HerbsAndHives/) mit einem Mod Manager installieren (r2modman / Thunderstore Mod Manager). Braucht **BepInEx** und **Jotunn**.
 - **Jeder Spieler** und der **dedizierte Server** brauchen den Mod.
 - **Bestehende Welten:** Wilde Nester erscheinen auch an schon besuchten Bauten. Wilde Kräuter wachsen nur in neu erzeugten Gebieten.
 - Bevor du den Mod entfernst, verbrauche seine Items. Pflanzen, Unterkünfte und Items des Mods verschwinden ohne ihn.
