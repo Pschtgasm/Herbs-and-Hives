@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Mod icon with a transparent background instead of white.
+
 ## 1.0.2
 - Discord link at the top of the description.
 

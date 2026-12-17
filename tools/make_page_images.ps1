@@ -157,7 +157,7 @@ if (Test-Path "$Raw\garden.png") {
   Save-Jpg $bmp 'banner.jpg'
 }
 # icon.png fuer Thunderstore (256 x 256)
-New-Canvas 256 256; Draw-Image "$Raw\logo.png" 0 0 256 256; $bmp.Save("$root\icon.png", [Drawing.Imaging.ImageFormat]::Png); 'icon.png 256x256'
+New-Canvas 256 256; Draw-Image "$Raw\logo_cut.png" 0 0 256 256; $bmp.Save("$root\icon.png", [Drawing.Imaging.ImageFormat]::Png); 'icon.png 256x256'
 # Ausschnitte aus Screenshots
 if ($Shots -and (Test-Path "$Shots\20261216200548_1.jpg")) {
   $src = [Drawing.Image]::FromFile("$Shots\20261216200548_1.jpg"); New-Canvas 660 520; $g.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, 660, 520), 30, 440, 660, 520, 'Pixel'); Save-Jpg $bmp 'tooltip.jpg' 92; $src.Dispose()

@@ -13,7 +13,7 @@ namespace HerbsAndHives
     public class HerbsAndHives : BaseUnityPlugin
     {
         public const string Guid = "pscht.herbsandhives";
-        public const string Version = "1.0.2";
+        public const string Version = "1.0.3";
         internal const string SecGeneral = "1 - General";
 
         internal static HerbsAndHives Instance;
