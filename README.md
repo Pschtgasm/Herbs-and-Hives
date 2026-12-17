@@ -4,7 +4,7 @@
 
 *A Valheim mod by **Team Pscht** · ein Valheim-Mod von **Team Pscht***
 
-**⬇ Download: [Thunderstore](https://thunderstore.io/c/valheim/p/Pscht/HerbsAndHives/)**
+**⬇ Download: [Thunderstore](https://thunderstore.io/c/valheim/p/Pscht/HerbsAndHives/)** · **💬 Discord: [discord.gg/USv6carPmZ](https://discord.gg/USv6carPmZ)**
 
 **Season your food, keep real bee species and let them pollinate your garden.** Nine wild herbs, nine spices with 36 secret blends, seven bee species with their own hives, honey and queens: one for every stage of your journey.
 
