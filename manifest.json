@@ -1,0 +1,10 @@
+{
+  "name": "HerbsAndHives",
+  "version_number": "0.11.1",
+  "website_url": "https://github.com/Pschtgasm/Herbs-and-Hives",
+  "description": "Season your food with 9 spices and 36 secret blends, keep 7 real bee species with their own hives, honey and queens, find wild nests and let bees pollinate your garden. By Team Pscht.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2350",
+    "ValheimModding-Jotunn-2.30.2"
+  ]
+}

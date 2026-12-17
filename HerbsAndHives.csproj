@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>HerbsAndHives</AssemblyName>
+    <RootNamespace>HerbsAndHives</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <BepInExDll Condition="'$(BepInExDll)' == '' And '$(JotunnDll)' != ''">$([System.IO.Path]::GetFullPath('$(JotunnDll)\..\..\..\core\BepInEx.dll'))</BepInExDll>
+    <BepInExDll Condition="('$(BepInExDll)' == '' Or !Exists('$(BepInExDll)')) And '$(ValheimDir)' != ''">$(ValheimDir)\BepInEx\core\BepInEx.dll</BepInExDll>
+  </PropertyGroup>
+  <Target Name="CheckBepInEx" BeforeTargets="ResolveReferences" Condition="!Exists('$(BepInExDll)')">
+    <Error Text="BepInEx.dll nicht gefunden: $(BepInExDll)" />
+  </Target>
+  <PropertyGroup><BepInExDllDir>$([System.IO.Path]::GetDirectoryName($(BepInExDll)))\</BepInExDllDir></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExDllDir)0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jotunn"><HintPath>$(JotunnDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(ValheimDir)/valheim_Data/Managed/assembly_valheim.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_guiutils"><HintPath>$(ValheimDir)/valheim_Data/Managed/assembly_guiutils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Splatform"><HintPath>$(ValheimDir)/valheim_Data/Managed/Splatform.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ValheimDir)/valheim_Data/Managed/Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ValheimDir)/valheim_Data/Managed/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(ValheimDir)/valheim_Data/Managed/assembly_utils.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets\game\hives\*.*" LogicalName="HerbsAndHives.hives.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets\game\herbs\*.*" LogicalName="HerbsAndHives.herbs.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets\game\mill\*.*" LogicalName="HerbsAndHives.mill.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets\icons\mill\*.png;assets\icons\hives\*.png;assets\icons\herbs\*.png;assets\icons\spices\*.png;assets\icons\bees\HH_Honey*.png;assets\icons\bees\HH_Queen*.png;assets\icons\bees\HH_Beeswax.png;assets\icons\bees\HH_Pollen.png" LogicalName="HerbsAndHives.icons.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

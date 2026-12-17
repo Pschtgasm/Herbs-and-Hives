@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+build-paths.txt
+CLAUDE.md
+KONZEPT_GEWUERZMOD.md
+BONUSLISTE_GEWUERZE.md
+BILD_PROMPTS_*.md
+assets/models/
+assets/reference/
