@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Discord link at the top of the description.
+
 ## 1.0.1
 - New logo and mod icon.
 - README: download link to Thunderstore.
