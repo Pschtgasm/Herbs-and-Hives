@@ -35,10 +35,11 @@ function Draw-Render($path, $w, $h) {
   $a = New-Object Drawing.Imaging.ImageAttributes; $a.SetColorMatrix($m); $a.SetGamma(0.72)
   $g.DrawImage($i, (New-Object Drawing.Rectangle 0, 0, $w, $h), 0, 0, $i.Width, $i.Height, [Drawing.GraphicsUnit]::Pixel, $a); $i.Dispose()
 }
-# Schwarzen Hintergrund des Logos vom Rand her durchsichtig machen (Innenflaechen bleiben)
+# Einfarbigen Hintergrund des Logos (Farbe der Ecke) vom Rand her durchsichtig machen (Innenflaechen bleiben)
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
 public static class LogoCut {
+  static int D(byte[] p, int i) { return Math.Max(Math.Abs(p[i * 4] - p[0]), Math.Max(Math.Abs(p[i * 4 + 1] - p[1]), Math.Abs(p[i * 4 + 2] - p[2]))); }
   public static void Run(string src, string dst) {
     using (var a = new Bitmap(src)) using (var b = new Bitmap(a.Width, a.Height, PixelFormat.Format32bppArgb)) {
       using (var g = Graphics.FromImage(b)) g.DrawImage(a, 0, 0, a.Width, a.Height);
@@ -49,12 +50,22 @@ public static class LogoCut {
       for (int y = 0; y < h; y++) { q.Enqueue(y * w); q.Enqueue(y * w + w - 1); }
       while (q.Count > 0) {
         int i = q.Dequeue(); if (seen[i]) continue; seen[i] = true;
-        int m = Math.Max(p[i * 4], Math.Max(p[i * 4 + 1], p[i * 4 + 2]));
+        int m = Math.Max(Math.Abs(p[i * 4] - p[0]), Math.Max(Math.Abs(p[i * 4 + 1] - p[1]), Math.Abs(p[i * 4 + 2] - p[2])));
         if (m > 40) continue;
         p[i * 4 + 3] = (byte)(m <= 10 ? 0 : (m - 10) * 255 / 30);
         if (m > 22) continue;
         int cx = i % w, cy = i / w;
         if (cx > 0) q.Enqueue(i - 1); if (cx < w - 1) q.Enqueue(i + 1); if (cy > 0) q.Enqueue(i - w); if (cy < h - 1) q.Enqueue(i + w);
+      }
+      // eingeschlossene grosse Flaechen in Hintergrundfarbe (z. B. zwischen Fluegeln und Banner)
+      var comp = new List<int>(); var vis = new bool[w * h];
+      for (int s = 0; s < w * h; s++) {
+        if (vis[s] || seen[s] || D(p, s) > 6) continue;
+        comp.Clear(); var st = new Stack<int>(); st.Push(s); vis[s] = true;
+        while (st.Count > 0) { int i = st.Pop(); comp.Add(i); int cx = i % w, cy = i / w;
+          foreach (int n in new[] { cx > 0 ? i - 1 : -1, cx < w - 1 ? i + 1 : -1, cy > 0 ? i - w : -1, cy < h - 1 ? i + w : -1 })
+            if (n >= 0 && !vis[n] && !seen[n] && D(p, n) <= 6) { vis[n] = true; st.Push(n); } }
+        if (comp.Count >= w * h / 2500) foreach (int i in comp) { p[i * 4 + 3] = 0; for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) { int x = i % w + dx, y = i / w + dy; if (x < 0 || y < 0 || x >= w || y >= h) continue; int k = y * w + x; int m = D(p, k); if (m > 6 && m <= 40 && p[k * 4 + 3] == 255) p[k * 4 + 3] = (byte)(m <= 10 ? 0 : (m - 10) * 255 / 30); } }
       }
       Marshal.Copy(p, 0, d.Scan0, p.Length); b.UnlockBits(d); b.Save(dst, ImageFormat.Png);
     }
@@ -148,7 +159,7 @@ if (Test-Path "$Raw\garden.png") {
 # icon.png fuer Thunderstore (256 x 256)
 New-Canvas 256 256; Draw-Image "$Raw\logo.png" 0 0 256 256; $bmp.Save("$root\icon.png", [Drawing.Imaging.ImageFormat]::Png); 'icon.png 256x256'
 # Ausschnitte aus Screenshots
-if ($Shots) {
+if ($Shots -and (Test-Path "$Shots\20261216200548_1.jpg")) {
   $src = [Drawing.Image]::FromFile("$Shots\20261216200548_1.jpg"); New-Canvas 660 520; $g.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, 660, 520), 30, 440, 660, 520, 'Pixel'); Save-Jpg $bmp 'tooltip.jpg' 92; $src.Dispose()
   $src = [Drawing.Image]::FromFile("$Shots\20261216145725_1.jpg"); New-Canvas 1200 750; $g.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, 1200, 750), 560, 430, 960, 600, 'Pixel'); Save-Jpg $bmp 'pollination.jpg' 90; $src.Dispose()
 }

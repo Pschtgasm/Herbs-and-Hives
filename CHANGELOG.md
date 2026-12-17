@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+- New logo and mod icon.
+- README: download link to Thunderstore.
+
 ## 1.0.0
 First public release.
 - 9 wild herbs, one per biome, plantable with the cultivator.
