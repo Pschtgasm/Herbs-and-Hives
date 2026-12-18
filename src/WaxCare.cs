@@ -283,21 +283,4 @@ namespace HerbsAndHives
             T("hh_wax_wear25", "Verschleiß −25 %", "Wear −25%");
         }
     }
-
-    internal class WaxCommand : ConsoleCommand
-    {
-        public override string Name => "hh_wax";
-        public override string Help => "Herbs & Hives: Pflege der Waffe in der Hand zum Testen setzen, z. B. hh_wax 3 (0 = entfernen)";
-        public override bool IsCheat => true;
-        public override void Run(string[] args)
-        {
-            var w = Player.m_localPlayer != null ? Player.m_localPlayer.GetCurrentWeapon() : null;
-            var care = WaxCare.CareFor(w);
-            if (care == null) { Console.instance.Print("Herbs & Hives: keine Waffe in der Hand, die man wachsen kann"); return; }
-            int n = care.Uses;
-            if (args.Length > 0 && int.TryParse(args[0], out int v)) n = Mathf.Clamp(v, 0, care.Uses);
-            WaxCare.SetLeft(w, n);
-            Console.instance.Print("Herbs & Hives: " + Localization.instance.Localize(w.m_shared.m_name + ": " + n + " " + care.Unit));
-        }
-    }
 }

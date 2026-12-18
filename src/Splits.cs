@@ -239,24 +239,6 @@ namespace HerbsAndHives
             }
         }
 
-        internal static string Describe(ZDO zdo) => !Running(zdo) ? "" : Ready(zdo) ? ", ABLEGER: Königin fertig"
-            : ", ABLEGER: noch " + Left(zdo).ToString("0") + " s";
-
-        /// <summary>Zum Testen: der naechste laufende Ableger ist in sec Sekunden fertig.</summary>
-        internal static string Hurry(Vector3 me, float sec)
-        {
-            var hive = UnityEngine.Object.FindObjectsByType<Beehive>(FindObjectsSortMode.None)
-                .Where(h => SpecOf(h) != null && View(h) != null && Running(View(h).GetZDO()) && Vector3.Distance(h.transform.position, me) < 40f)
-                .OrderBy(h => Vector3.Distance(h.transform.position, me)).FirstOrDefault();
-            if (hive == null) return "Kein laufender Ableger im Umkreis von 40 m";
-            var view = View(hive);
-            view.ClaimOwnership();
-            var zdo = view.GetZDO();
-            float passed = (float)((ZNet.instance.GetTime().Ticks - zdo.GetLong(StartKey, 0L)) / (double)TimeSpan.TicksPerSecond);
-            zdo.Set(SecKey, passed + sec);
-            return SpecOf(hive).HiveDe + ": Königin schlüpft in " + sec.ToString("0") + " s";
-        }
-
         internal static void AddTranslations(Dictionary<string, string> de, Dictionary<string, string> en)
         {
             void T(string key, string d, string e) { de[key] = d; en[key] = e; }
@@ -272,22 +254,6 @@ namespace HerbsAndHives
             T("hh_split_days", "Tagen", "days");
             T("hh_split_minute", "Minute", "minute");
             T("hh_split_minutes", "Minuten", "minutes");
-        }
-    }
-
-    internal class SplitCommand : ConsoleCommand
-    {
-        public override string Name => "hh_split";
-        public override string Help => "Herbs & Hives: den nächsten laufenden Ableger beschleunigen. hh_split = in 5 Sekunden fertig, hh_split 60 = in 60 Sekunden";
-        public override bool IsCheat => true;
-        public override void Run(string[] args)
-        {
-            var p = Player.m_localPlayer;
-            if (p == null) return;
-            float sec = args.Length > 0 && int.TryParse(args[0], out int n) ? Mathf.Max(0, n) : 5f;
-            var msg = Splits.Hurry(p.transform.position, sec);
-            HerbsAndHives.Log(msg);
-            Console.instance.Print(msg);
         }
     }
 }

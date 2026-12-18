@@ -96,41 +96,6 @@ namespace HerbsAndHives
             return b == null ? "$hh_bee_vanilla" : "$hh_bee_" + b.Id.ToLowerInvariant();
         }
 
-        /// <summary>Fuer hh_bees: Bonus und Zahl der Pflanzen in Reichweite.</summary>
-        internal static string Describe(Beehive hive)
-        {
-            int n = BonusOf(hive);
-            if (!Enabled.Value || n <= 0) return "";
-            int count = Object.FindObjectsByType<Plant>(FindObjectsSortMode.None).Count(p => IsCrop(p) && Vector3.Distance(p.transform.position, hive.transform.position) <= Radius.Value);
-            return ", bestäubt " + count + " Pflanzen (+" + n + " %)";
-        }
-
-        /// <summary>Zum Testen: wachsende Pflanzen im Umkreis mit Zeit ohne und mit Bienen.</summary>
-        internal static string List(Vector3 me)
-        {
-            var grow = AccessTools.Method(typeof(Plant), "GetGrowTime");
-            var since = AccessTools.Method(typeof(Plant), "TimeSincePlanted");
-            var sb = new StringBuilder("Pflanzen im Umkreis von 20 m:");
-            int shown = 0;
-            foreach (var p in Object.FindObjectsByType<Plant>(FindObjectsSortMode.None)
-                .Where(x => Vector3.Distance(x.transform.position, me) < 20f).OrderBy(x => Vector3.Distance(x.transform.position, me)))
-            {
-                var view = p.GetComponent<ZNetView>();
-                if (view == null || !view.IsValid()) continue; // Vorschau beim Pflanzen
-                if (++shown > 20) { sb.Append("\n…"); break; }
-                var hive = Best(p, out int bonus);
-                float with = (float)grow.Invoke(p, null);
-                double left = System.Math.Max(0.0, with - (double)since.Invoke(p, null));
-                sb.Append("\n").Append(Localization.instance.Localize(p.m_name)).Append(": ").Append((with * (1f + bonus / 100f)).ToString("0")).Append(" s");
-                if (hive != null) sb.Append(" → ").Append(with.ToString("0")).Append(" s (").Append(Localization.instance.Localize(BeeName(hive))).Append(" +").Append(bonus).Append(" %, ")
-                    .Append(Vector3.Distance(hive.transform.position, p.transform.position).ToString("0.0")).Append(" m)");
-                else sb.Append(IsCrop(p) ? ", kein Bienenstock in der Nähe" : ", Baum, wird nicht bestäubt");
-                sb.Append(", noch ").Append(left.ToString("0")).Append(" s");
-            }
-            if (shown == 0) sb.Append(" keine");
-            return sb.ToString();
-        }
-
         /// <summary>"Dunkle Waldbiene" -> "Dunklen Waldbienen" (nach "von"), "Mooshummel" -> "Mooshummeln".</summary>
         private static string PluralDe(string bee) => bee.Replace("e ", "en ") + "n";
 
@@ -141,21 +106,6 @@ namespace HerbsAndHives
             T("hh_pollinated_speed", "Wachstum", "growth");
             T("hh_bee_vanilla", "Honigbienen", "honey bees");
             foreach (var b in Bees.All) T("hh_bee_" + b.Id.ToLowerInvariant(), PluralDe(b.BeeDe), b.BeeEn + "s");
-        }
-    }
-
-    internal class PlantsCommand : ConsoleCommand
-    {
-        public override string Name => "hh_plants";
-        public override string Help => "Herbs & Hives: wachsende Pflanzen im Umkreis von 20 m mit Wachstumszeit ohne und mit Bestäubung";
-        public override bool IsCheat => true;
-        public override void Run(string[] args)
-        {
-            var p = Player.m_localPlayer;
-            if (p == null) return;
-            var msg = Pollination.List(p.transform.position);
-            HerbsAndHives.Log(msg);
-            Console.instance.Print(msg);
         }
     }
 }

@@ -143,8 +143,6 @@ namespace HerbsAndHives
         private static readonly SE_Spice[] templates = new SE_Spice[64];
         private static long localMask;
         private static Player localOwner;
-        private static Fx debugFx;
-        private static float debugUntil;
 
         /// <summary>Fuer den eigenen Spieler direkt, fuer Mitspieler ueber die Netzwerkdaten der Figur.</summary>
         internal static bool Has(Character c, string id)
@@ -156,15 +154,9 @@ namespace HerbsAndHives
             return nv != null && nv.IsValid() && (nv.GetZDO().GetLong(ZdoKey, 0L) & bit) != 0;
         }
 
-        internal static void SetDebug(Fx fx) { debugFx = fx; debugUntil = Time.time + 600f; }
-
         /// <summary>remaining: Effekt -> Restzeit der laengsten Mahlzeit. Gleicher Effekt zaehlt nur einmal.</summary>
         internal static void Apply(Player p, Dictionary<Fx, float> remaining)
         {
-            if (debugFx != null)
-            {
-                if (Time.time < debugUntil) remaining[debugFx] = debugUntil - Time.time; else debugFx = null;
-            }
             var man = p.GetSEMan();
             long mask = 0;
             foreach (var fx in remaining.Keys) mask |= 1L << fx.Index;

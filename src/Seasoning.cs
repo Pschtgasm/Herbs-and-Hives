@@ -427,18 +427,4 @@ namespace HerbsAndHives
             de["hh_blend_found"] = "Neue Würzmischung entdeckt"; en["hh_blend_found"] = "New spice blend discovered";
         }
     }
-
-    internal class FxCommand : ConsoleCommand
-    {
-        public override string Name => "hh_fx";
-        public override string Help => "Herbs & Hives: Effekt 10 Minuten testen, z. B. hh_fx K13 (E1-E9, K1-K36, G1-G8), hh_fx off beendet";
-        public override bool IsCheat => true;
-        public override List<string> CommandOptionList() => SpiceEffects.All.Select(f => f.Id).Concat(new[] { "off" }).ToList();
-        public override void Run(string[] args)
-        {
-            var fx = args.Length > 0 ? SpiceEffects.Get(args[0]) : null;
-            SpiceEffects.SetDebug(fx);
-            Console.instance.Print(fx == null ? "Herbs & Hives: kein Test-Effekt" : fx.Id + " " + Localization.instance.Localize(fx.NameToken + ": " + fx.DescToken));
-        }
-    }
 }

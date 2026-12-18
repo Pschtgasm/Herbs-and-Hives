@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-set "MODVERSION=1.0.3"
+set "MODVERSION=1.0.4"
 cd /d "%~dp0"
 rem ==========================================================================
 rem  Herbs & Hives - Build ohne Eingaben

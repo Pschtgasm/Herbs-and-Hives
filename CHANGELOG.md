@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Removed the developer console commands (hh_dump, hh_fx, hh_book, hh_wax, hh_bees, hh_nests, hh_split, hh_plants), the DumpOnSpawn config option and some developer log lines.
+
 ## 1.0.3
 - Mod icon with a transparent background instead of white.
 

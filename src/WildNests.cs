@@ -37,7 +37,6 @@ namespace HerbsAndHives
         private static readonly Dictionary<int, string> siteName = new Dictionary<int, string>();
         private static readonly Dictionary<int, string> siteNest = new Dictionary<int, string>();
         private static readonly HashSet<string> ready = new HashSet<string>();
-        private static Vector3? forced;       // hier setzt "hh_nests go" das Nest ohne Wuerfeln
         private static float vanillaQueen;
 
         internal static void BindConfig(ConfigFile cfg)
@@ -55,13 +54,6 @@ namespace HerbsAndHives
             if (vanilla == null) { HerbsAndHives.Warn("Wilde Nester: Vorlage Beehive nicht gefunden"); return; }
             var table = vanilla.GetComponent<DropOnDestroyed>()?.m_dropWhenDestroyed;
             vanillaQueen = ItemChance(table, "QueenBee");
-            HerbsAndHives.Log("Vanilla-Wildbienenstock: " + Describe(vanilla));
-            foreach (var ps in vanilla.GetComponentsInChildren<ParticleSystem>(true))
-            {
-                var mat = ps.GetComponent<ParticleSystemRenderer>()?.sharedMaterial;
-                HerbsAndHives.Log("Vanilla-Schwarm: Rate " + ps.emission.rateOverTimeMultiplier + ", Groesse " + ps.main.startSizeMultiplier + ", max " + ps.main.maxParticles + ", " + (mat ? mat.name + " (" + mat.shader.name + ")" : "ohne Material"));
-            }
-            foreach (var a in vanilla.GetComponentsInChildren<AudioSource>(true)) HerbsAndHives.Log("Vanilla-Summen: bis " + a.maxDistance + " m, Lautstaerke " + a.volume);
 
             foreach (var b in Bees.All)
             {
@@ -77,17 +69,6 @@ namespace HerbsAndHives
         }
 
         private static float QueenPercent() => QueenChance.Value >= 0 ? QueenChance.Value : vanillaQueen * 100f;
-
-        internal static string Describe(GameObject go)
-        {
-            var sb = new StringBuilder();
-            foreach (var c in go.GetComponentsInChildren<Component>(true))
-                if (c != null && !(c is Transform)) sb.Append(c.gameObject == go ? "" : c.gameObject.name + "/").Append(c.GetType().Name).Append(", ");
-            var d = go.GetComponent<DropOnDestroyed>()?.m_dropWhenDestroyed;
-            if (d != null) sb.Append("Beute ").Append(d.m_dropMin).Append("-").Append(d.m_dropMax).Append(" Chance ").Append(d.m_dropChance).Append(d.m_oneOfEach ? " je eins" : "").Append(": ")
-                .Append(string.Join(", ", d.m_drops.Select(x => (x.m_item ? x.m_item.name : "?") + " " + x.m_stackMin + "-" + x.m_stackMax + " Gewicht " + x.m_weight)));
-            return sb.ToString();
-        }
 
         /// <summary>Wahrscheinlichkeit, dass eine Beute-Tabelle den Gegenstand mindestens einmal gibt (nachgespielt wie DropTable.GetDropList).</summary>
         internal static float ItemChance(DropTable t, string item)
@@ -237,16 +218,14 @@ namespace HerbsAndHives
                 var nview = GetComponent<ZNetView>();
                 if (nview == null || !nview.IsValid()) return;
                 var zdo = nview.GetZDO();
-                bool force = forced.HasValue && Utils.DistanceXZ(forced.Value, transform.position) < 5f;
-                if (zdo.GetInt(ZdoKey) != 0 && !(force && zdo.GetInt(ZdoKey) != 2)) { CancelInvoke(); return; }
+                if (zdo.GetInt(ZdoKey) != 0) { CancelInvoke(); return; }
                 if (!nview.IsOwner() || ZNetScene.instance == null || !ZNetScene.instance.IsAreaReady(transform.position)) { waited = 0; return; }
                 if (++waited < 3) return;
                 CancelInvoke();
                 int loc = zdo.GetInt(ZDOVars.s_location);
                 if (!siteNest.TryGetValue(loc, out var id)) return;
                 var rnd = new System.Random(zdo.GetInt(ZDOVars.s_seed) ^ loc);
-                if (!force && (rnd.NextDouble() >= NestChance.Value || PlayerBase(transform.position))) { zdo.Set(ZdoKey, 1); return; }
-                if (force) forced = null;
+                if (rnd.NextDouble() >= NestChance.Value || PlayerBase(transform.position)) { zdo.Set(ZdoKey, 1); return; }
                 Place(transform, id, siteName[loc], rnd);
             }
         }
@@ -258,18 +237,16 @@ namespace HerbsAndHives
             return list.Any(p => p.IsPlacedByPlayer());
         }
 
-        internal static bool Place(Transform building, string id, string name, System.Random rnd)
+        private static bool Place(Transform building, string id, string name, System.Random rnd)
         {
             var zdo = building.GetComponent<ZNetView>().GetZDO();
             if (!FindSpot(building, id, name, rnd, out var pos, out var rot))
             {
                 zdo.Set(ZdoKey, 3);
-                HerbsAndHives.Log("Wildes Nest: kein Platz an " + name + " bei " + building.position.ToString("0"));
                 return false;
             }
             UnityEngine.Object.Instantiate(PrefabManager.Instance.GetPrefab(Prefix + id), pos, rot);
             zdo.Set(ZdoKey, 2);
-            HerbsAndHives.Log("Wildes Nest: " + id + " an " + name + " bei " + pos.ToString("0"));
             return true;
         }
 
@@ -347,91 +324,6 @@ namespace HerbsAndHives
             return false;
         }
 
-        // ---------------------------------------------------------------- Befehle zum Testen
-        internal static Bees.BeeSpec Find(string text) => Bees.All.FirstOrDefault(b =>
-            b.Id.Equals(text, StringComparison.OrdinalIgnoreCase) || b.HiveDe.Equals(text, StringComparison.OrdinalIgnoreCase));
-
-        internal static string List(Vector3 me)
-        {
-            var sb = new StringBuilder("Wilde Nester im Umkreis von 100 m:");
-            int count = 0;
-            foreach (var n in UnityEngine.Object.FindObjectsByType<WildNest>(FindObjectsSortMode.None).Where(x => Vector3.Distance(x.transform.position, me) < 100f).OrderBy(x => Vector3.Distance(x.transform.position, me)))
-            {
-                count++;
-                sb.Append("\n").Append(Bees.All.First(b => b.Id == n.Id).HiveDe).Append(", ").Append(Vector3.Distance(n.transform.position, me).ToString("0")).Append(" m ").Append(Direction(me, n.transform.position)).Append(", bei ").Append(n.transform.position.ToString("0"));
-            }
-            if (count == 0) sb.Append(" keine");
-            foreach (var p in Buildings(me, 100f))
-            {
-                var zdo = p.GetComponent<ZNetView>().GetZDO();
-                int s = zdo.GetInt(ZdoKey);
-                sb.Append("\nBau ").Append(siteName[zdo.GetInt(ZDOVars.s_location)]).Append(", ").Append(Vector3.Distance(p.transform.position, me).ToString("0")).Append(" m: ")
-                    .Append(s == 0 ? "noch nicht entschieden (näher herangehen)" : s == 1 ? "ohne Nest" : s == 2 ? "mit Nest" : "kein Platz gefunden");
-            }
-            return sb.ToString();
-        }
-
-        /// <summary>Himmelsrichtung wie auf der Karte (Norden oben, +Z) und Höhenunterschied.</summary>
-        private static string Direction(Vector3 me, Vector3 target)
-        {
-            var d = target - me;
-            string[] names = { "Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten" };
-            int i = Mathf.RoundToInt(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg / 45f);
-            string height = Mathf.Abs(d.y) < 1f ? "" : ", " + Mathf.Abs(d.y).ToString("0") + (d.y > 0f ? " m höher" : " m tiefer");
-            return "nach " + names[(i + 8) % 8] + height;
-        }
-
-        private static WildNest Nearest(Vector3 me) =>
-            UnityEngine.Object.FindObjectsByType<WildNest>(FindObjectsSortMode.None).OrderBy(x => Vector3.Distance(x.transform.position, me)).FirstOrDefault();
-
-        /// <summary>Dreht die Figur zum nächsten Nest.</summary>
-        internal static string Face(Player p)
-        {
-            var n = Nearest(p.transform.position);
-            if (n == null || Vector3.Distance(n.transform.position, p.transform.position) >= 100f) return "";
-            var d = n.transform.position - p.transform.position; d.y = 0f;
-            if (d.sqrMagnitude > 0.01f) p.SetLookDir(d);
-            return "\nDu schaust jetzt zum nächsten Nest. hh_nests tp = direkt davor stellen";
-        }
-
-        /// <summary>Stellt die Figur direkt vor das nächste Nest (Flugloch-Seite, beim Setzen auf freien Platz geprüft).</summary>
-        internal static string GoTo(Player p)
-        {
-            var n = Nearest(p.transform.position);
-            if (n == null) return "Kein Nest geladen. Erst hh_nests go <Art>";
-            var t = n.transform;
-            if (!p.TeleportTo(t.position - t.forward * 1.6f + Vector3.up * 0.3f, Quaternion.LookRotation(t.forward), false)) return "Geht gerade nicht, gleich noch einmal versuchen";
-            return "Springe vor: " + Bees.All.First(b => b.Id == n.Id).HiveDe;
-        }
-
-        private static IEnumerable<LocationProxy> Buildings(Vector3 me, float range) =>
-            UnityEngine.Object.FindObjectsByType<LocationProxy>(FindObjectsSortMode.None)
-                .Where(p => Vector3.Distance(p.transform.position, me) < range && p.GetComponent<ZNetView>()?.GetZDO() != null && siteName.ContainsKey(p.GetComponent<ZNetView>().GetZDO().GetInt(ZDOVars.s_location)))
-                .OrderBy(p => Vector3.Distance(p.transform.position, me));
-
-        internal static string Here(Vector3 me, Bees.BeeSpec b)
-        {
-            var p = Buildings(me, 60f).FirstOrDefault();
-            if (p == null) return "Kein passender Bau im Umkreis von 60 m";
-            var view = p.GetComponent<ZNetView>();
-            if (!view.IsOwner()) view.ClaimOwnership();
-            int loc = view.GetZDO().GetInt(ZDOVars.s_location);
-            var id = b != null ? b.Id : siteNest[loc];
-            if (!ready.Contains(id)) return "Nest " + id + " fehlt, siehe Log";
-            return Place(p.transform, id, siteName[loc], new System.Random()) ? "Nest gesetzt an " + siteName[loc] + "\n" + List(me) : "Kein Platz an " + siteName[loc];
-        }
-
-        internal static string Go(Player p, Bees.BeeSpec b)
-        {
-            var hits = ZoneSystem.instance.m_locationInstances.Values.Where(l => sites[b.Id].Contains(l.m_location.m_prefabName))
-                .OrderBy(l => l.m_placed).ThenBy(l => Utils.DistanceXZ(l.m_position, p.transform.position)).ToList();
-            if (hits.Count == 0) return "Kein Bau gefunden (geht nur in der eigenen Welt, nicht als Mitspieler)";
-            var t = hits[0];
-            forced = t.m_position;
-            p.TeleportTo(t.m_position + new Vector3(t.m_location.m_exteriorRadius + 4f, 2f, 0f), p.transform.rotation, true);
-            return "Reise zu " + t.m_location.m_prefabName + " bei " + t.m_position.ToString("0") + ". Nach ein paar Sekunden dort: hh_nests";
-        }
-
         internal static void AddTranslations(Dictionary<string, string> de, Dictionary<string, string> en)
         {
             foreach (var b in Bees.All)
@@ -440,28 +332,5 @@ namespace HerbsAndHives
                 en["hh_wild_" + b.Id.ToLowerInvariant()] = "Wild nest (" + b.BeeEn + ")";
             }
         }
-    }
-
-    internal class NestsCommand : ConsoleCommand
-    {
-        public override string Name => "hh_nests";
-        public override string Help => "Herbs & Hives: wilde Nester in der Nähe. hh_nests go Log = zum nächsten Bau reisen (Nest sicher), hh_nests tp = direkt vor das nächste Nest, hh_nests here [Art] = Nest am nächsten Bau. Arten: Log Moss Stone Skep Wall Charred Peat";
-        public override bool IsCheat => true;
-        public override void Run(string[] args)
-        {
-            var p = Player.m_localPlayer;
-            if (p == null) return;
-            var what = args.Length > 0 ? args[0].ToLowerInvariant() : "";
-            var bee = args.Length > 1 ? WildNests.Find(args[1]) : null;
-            string msg;
-            if (args.Length > 1 && bee == null || what == "go" && bee == null) msg = "Art fehlt oder unbekannt. Arten: Log Moss Stone Skep Wall Charred Peat";
-            else if (what == "go") msg = WildNests.Go(p, bee);
-            else if (what == "here") msg = WildNests.Here(p.transform.position, bee);
-            else if (what == "tp") msg = WildNests.GoTo(p);
-            else msg = WildNests.List(p.transform.position) + WildNests.Face(p);
-            HerbsAndHives.Log(msg);
-            Console.instance.Print(msg);
-        }
-        public override List<string> CommandOptionList() => new List<string> { "go", "tp", "here" };
     }
 }

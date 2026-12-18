@@ -13,19 +13,16 @@ namespace HerbsAndHives
     public class HerbsAndHives : BaseUnityPlugin
     {
         public const string Guid = "pscht.herbsandhives";
-        public const string Version = "1.0.3";
+        public const string Version = "1.0.4";
         internal const string SecGeneral = "1 - General";
 
         internal static HerbsAndHives Instance;
         private Harmony harmony;
-        internal static ConfigEntry<bool> DumpOnSpawn;
         internal static ConfigEntry<string> Language;
 
         private void Awake()
         {
             Instance = this;
-            DumpOnSpawn = Config.Bind(SecGeneral, "DumpOnSpawn", false,
-                "Write all vanilla food, recipes, cooking conversions and some game fields to BepInEx/HerbsAndHives_dump.txt once per game start (developer tool). Console command: hh_dump");
             Language = Config.Bind(SecGeneral, "Language", "Auto", new ConfigDescription("Mod texts: Auto (German for German game language, else English), German or English.",
                 new AcceptableValueList<string>("Auto", "German", "English")));
             Herbs.BindConfig(Config);
@@ -41,14 +38,6 @@ namespace HerbsAndHives
 
             harmony = new Harmony(Guid);
             harmony.PatchAll();
-            CommandManager.Instance.AddConsoleCommand(new DumpCommand());
-            CommandManager.Instance.AddConsoleCommand(new FxCommand());
-            CommandManager.Instance.AddConsoleCommand(new BookCommand());
-            CommandManager.Instance.AddConsoleCommand(new WaxCommand());
-            CommandManager.Instance.AddConsoleCommand(new BeesCommand());
-            CommandManager.Instance.AddConsoleCommand(new NestsCommand());
-            CommandManager.Instance.AddConsoleCommand(new SplitCommand());
-            CommandManager.Instance.AddConsoleCommand(new PlantsCommand());
             AddTranslations();
             if (Herbs.Enabled.Value || Bees.Enabled.Value) PrefabManager.OnVanillaPrefabsAvailable += OnPrefabs;
             if (Herbs.Enabled.Value) ZoneManager.OnVanillaLocationsAvailable += OnLocations;

@@ -14,7 +14,6 @@ namespace HerbsAndHives
     internal static class SpiceBook
     {
         internal static ConfigEntry<bool> Enabled;
-        internal static bool ShowAll; // nur zum Testen (hh_book), wird nicht gespeichert
 
         internal static void BindConfig(ConfigFile cfg) =>
             Enabled = cfg.Bind("4 - Spices", "SpiceBook", true, "Show the spice book (spices, blends, honey) in the compendium.");
@@ -26,10 +25,10 @@ namespace HerbsAndHives
         private static bool SpiceKnown(Player p, int i)
         {
             string id = Herbs.All[i].Id.ToLowerInvariant();
-            return ShowAll || p.IsMaterialKnown("$hh_herb_" + id) || p.IsMaterialKnown("$hh_spice_" + id);
+            return p.IsMaterialKnown("$hh_herb_" + id) || p.IsMaterialKnown("$hh_spice_" + id);
         }
 
-        private static bool HoneyKnown(Player p, string sharedName) => ShowAll || p.IsMaterialKnown(sharedName);
+        private static bool HoneyKnown(Player p, string sharedName) => p.IsMaterialKnown(sharedName);
         private static string HoneyToken(Bees.BeeSpec b) => "$" + b.HoneyId.ToLowerInvariant();
 
         // ---------------------------------------------------------------- Seiten
@@ -60,7 +59,7 @@ namespace HerbsAndHives
         private static TextsDialog.TextInfo BlendPage(Player p)
         {
             var blends = SpiceEffects.All.Where(f => f.B >= 0).ToList();
-            var found = blends.Where(f => ShowAll || Seasoning.Known(p, f)).ToList();
+            var found = blends.Where(f => Seasoning.Known(p, f)).ToList();
             var open = blends.Except(found).ToList();
             var both = open.Where(f => SpiceKnown(p, f.A) && SpiceKnown(p, f.B)).ToList();
             var one = open.Where(f => SpiceKnown(p, f.A) != SpiceKnown(p, f.B)).GroupBy(f => SpiceKnown(p, f.A) ? f.A : f.B).OrderBy(g => g.Key).ToList();
@@ -186,18 +185,6 @@ namespace HerbsAndHives
                 T("hh_book_biome_" + b.HoneyId.ToLowerInvariant(), b.BiomeDe, b.BiomeEn);
                 T("hh_book_bee_" + b.HoneyId.ToLowerInvariant(), b.BeeDe, b.BeeEn);
             }
-        }
-    }
-
-    internal class BookCommand : ConsoleCommand
-    {
-        public override string Name => "hh_book";
-        public override string Help => "Herbs & Hives: Würzbuch zum Testen komplett anzeigen, nochmal eingeben zum Beenden (wird nicht gespeichert)";
-        public override bool IsCheat => true;
-        public override void Run(string[] args)
-        {
-            SpiceBook.ShowAll = !SpiceBook.ShowAll;
-            Console.instance.Print("Herbs & Hives: Würzbuch " + (SpiceBook.ShowAll ? "zeigt alles" : "zeigt wieder nur Entdecktes"));
         }
     }
 }

@@ -96,7 +96,6 @@ namespace HerbsAndHives
                 {
                     var m = r.sharedMaterial;
                     if (m == null || m.shader == null || !m.shader.name.Contains("Custom/Piece")) continue;
-                    HerbsAndHives.Log("Material-Vorlage: " + m.name + " (" + m.shader.name + ") von " + name);
                     return pieceTemplate = m;
                 }
             }
