@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5
+- The website link on Thunderstore now leads to our Discord.
+
 ## 1.0.4
 - Removed the developer console commands (hh_dump, hh_fx, hh_book, hh_wax, hh_bees, hh_nests, hh_split, hh_plants), the DumpOnSpawn config option and some developer log lines.
 
